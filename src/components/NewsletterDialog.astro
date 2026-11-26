@@ -1,0 +1,91 @@
+---
+import NewsletterForm from './NewsletterForm.astro';
+---
+
+<!--
+  Newsletter prompt. It opens once a day, two seconds after page load,
+  for visitors who have viewed the Events or Lessons pages.
+-->
+<dialog
+  class="m-auto w-[min(32rem,calc(100%-2.5rem))] rounded-sm bg-paper p-0 text-ink shadow-2xl"
+  aria-labelledby="newsletter-title"
+  data-newsletter
+>
+  <div class="relative px-7 pt-9 pb-8 sm:px-10">
+    <form method="dialog" class="absolute top-3 right-3">
+      <button
+        class="inline-flex size-10 items-center justify-center rounded-sm text-muted transition-[background-color,color,rotate] duration-200 hover:rotate-90 hover:bg-navy/5 hover:text-ink"
+      >
+        <span class="sr-only">Close</span>
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </form>
+    <h2
+      id="newsletter-title"
+      class="pr-8 text-xl text-navy focus:outline-none"
+      tabindex="-1"
+      autofocus
+    >
+      Subscribe to our Newsletter
+    </h2>
+    <p class="mt-3 mb-6 text-muted">
+      Stay updated with our latest events and educational offerings!
+    </p>
+    <NewsletterForm id="dialog" label="Email Address" placeholder="Your email address" />
+  </div>
+</dialog>
+
+<script>
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const SEEN_KEY = 'voski:newsletter-shown-at';
+  const INTEREST_KEY = 'voski:visited-programs';
+  let timer: number | undefined;
+
+  function read(key: string): string | null {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function write(key: string, value: string) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Storage can be blocked. The prompt then shows at most once per page view.
+    }
+  }
+
+  // Close when the backdrop is clicked.
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element | null;
+    if (target instanceof HTMLDialogElement && target.matches('[data-newsletter]')) target.close();
+  });
+
+  document.addEventListener('astro:before-swap', () => window.clearTimeout(timer));
+
+  document.addEventListener('astro:page-load', () => {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-newsletter]');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+
+    if (/^\/(events|education|service)\b/.test(location.pathname)) {
+      write(INTEREST_KEY, '1');
+    }
+
+    const lastShown = Number(read(SEEN_KEY) ?? 0);
+    if (read(INTEREST_KEY) !== '1' || Date.now() - lastShown < DAY_MS) return;
+
+    timer = window.setTimeout(() => {
+      if (document.querySelector('dialog[open]')) return;
+      dialog.showModal();
+      write(SEEN_KEY, String(Date.now()));
+    }, 2000);
+  });
+</script>

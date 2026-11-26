@@ -1,0 +1,82 @@
+---
+import { programHref, programs } from '../data/programs';
+import { ucSrcset, ucUrl } from '../lib/img';
+
+interface Props {
+  /** Heading level for program names, so the outline stays correct on each page. */
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { headingLevel: Heading = 'h3' } = Astro.props;
+---
+
+<ul class="border-t border-line">
+  {
+    programs.map((program) => (
+      <li class="group relative grid grid-cols-[5.5rem_1fr] gap-4 border-b border-line py-6 sm:grid-cols-[11rem_1fr] sm:gap-8 sm:py-8 lg:grid-cols-[13rem_1fr_auto] lg:items-center">
+        <div class="overflow-hidden rounded-sm">
+          <img
+            src={ucUrl(program.image, 416, { height: 312 })}
+            srcset={ucSrcset(program.image, [320, 416, 640], 4 / 3)}
+            sizes="(min-width: 64rem) 13rem, (min-width: 40rem) 11rem, 6rem"
+            alt={program.name}
+            width="416"
+            height="312"
+            loading="lazy"
+            decoding="async"
+            class="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-(--ease-out-soft) group-hover:scale-[1.04]"
+          />
+        </div>
+        <div>
+          <Heading class="text-xl text-navy">
+            <a
+              href={programHref(program)}
+              class="transition-colors duration-200 group-hover:text-navy-soft after:absolute after:inset-0"
+            >
+              {program.name}
+            </a>
+          </Heading>
+          <p class="mt-2 max-w-prose text-muted">{program.description}</p>
+          <span
+            class="mt-3 inline-flex items-center gap-1.5 font-sans text-sm font-medium text-navy lg:hidden"
+            aria-hidden="true"
+          >
+            Learn more
+            <svg
+              class="size-4 transition-transform duration-300 ease-(--ease-out-soft) group-hover:translate-x-0.5"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <path
+                d="M5 12h14m-6-6 6 6-6 6"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+        </div>
+        <span
+          class="hidden min-h-11 items-center gap-2 rounded-sm border border-line px-4 font-sans text-sm font-medium text-navy transition-[background-color,border-color,color] duration-300 group-hover:border-navy group-hover:bg-navy group-hover:text-white lg:inline-flex"
+          aria-hidden="true"
+        >
+          Learn more
+          <svg
+            class="size-4 transition-transform duration-300 ease-(--ease-out-soft) group-hover:translate-x-0.5"
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+            <path
+              d="M5 12h14m-6-6 6 6-6 6"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+      </li>
+    ))
+  }
+</ul>

@@ -1,43 +1,62 @@
 ---
+import PageHeader from '../components/PageHeader.astro';
 import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout description="Upcoming events will be listed here" title="Upcoming Events · Voski">
-  <section class="py-12">
-    <div class="mx-auto max-w-2xl px-4 text-center sm:px-6 lg:max-w-7xl lg:px-8">
-      <div class="flex flex-col gap-4 sm:gap-6">
-        <h1 class="text-4xl font-medium tracking-tight sm:text-5xl lg:text-6xl">Events</h1>
-        <p class="mx-auto text-lg text-primary-950/70 dark:text-primary-200/70 sm:text-xl lg:w-1/2">
-          Experience live music - there's always something happening at Voski.
-        </p>
+  <PageHeader
+    title="Events"
+    lede="Experience live music - there's always something happening at Voski."
+  />
+
+  <section class="py-16 lg:py-24">
+    <div class="wrap">
+      <div class="relative mx-auto min-h-80 max-w-4xl">
+        <div
+          class="absolute inset-0 flex flex-col items-center justify-center gap-4 text-center font-sans text-sm text-muted transition-opacity duration-300"
+          data-calendar-status
+          role="status"
+        >
+          <span
+            class="size-9 animate-spin rounded-full border-2 border-line border-t-navy"
+            aria-hidden="true"
+            data-calendar-spinner></span>
+          <span class="sr-only">Loading</span>
+        </div>
+        <div data-events-calendar-app data-project-id="proj_h5zZxBrtmHurxGs0XmPUg"></div>
       </div>
     </div>
   </section>
 
-  <div class="relative mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-6 lg:px-8">
-    <!-- Spinner Overlay -->
-    <div id="calendarLoader" class="absolute inset-0 flex items-center justify-center">
-      <div
-        class="border-gray-200 border-blue-500 h-10 w-10 animate-spin rounded-full border-4 border-t-4"
-      >
-      </div>
-    </div>
-    <div data-events-calendar-app data-project-id="proj_h5zZxBrtmHurxGs0XmPUg"></div>
-    <script type="text/javascript" src="//dist.eventscalendar.co/embed.js"></script>
-    <script>
-      // Custom script to hide the loader once the events calendar is loaded
-      // This script would need to be adjusted based on how the events calendar signals it has finished loading
-      document.addEventListener('DOMContentLoaded', (event) => {
-        const calendarApp = document.querySelector('[events-calendar-app]');
-        const observer = new MutationObserver((mutations, obs) => {
-          if (calendarApp.childNodes.length > 0) {
-            // Adjust this condition as needed
-            document.getElementById('calendarLoader').style.display = 'none';
-            obs.disconnect();
-          }
-        });
-        observer.observe(calendarApp, { childList: true });
+  <!-- Runs again on each visit to this page, including client-side navigations. -->
+  <script is:inline src="https://dist.eventscalendar.co/embed.js" data-astro-rerun></script>
+  <script>
+    document.addEventListener('astro:page-load', () => {
+      const status = document.querySelector<HTMLElement>('[data-calendar-status]');
+      const container = status?.parentElement;
+      if (!status || !container) return;
+
+      // The embed renders into a shadow root and marks its element with rendered="true".
+      const loaded = () => {
+        const app = container.querySelector('[data-events-calendar-app]');
+        return (
+          !!app && (app.hasAttribute('rendered') || !!app.shadowRoot || app.childElementCount > 0)
+        );
+      };
+      const observer = new MutationObserver(() => {
+        if (loaded()) done();
       });
-    </script>
-  </div>
+
+      function done() {
+        observer.disconnect();
+        status!.style.opacity = '0';
+        window.setTimeout(() => (status!.hidden = true), 300);
+      }
+
+      // The calendar can render before this runs, so check once now as well.
+      if (loaded()) return done();
+      observer.observe(container, { childList: true, subtree: true, attributes: true });
+      document.addEventListener('astro:before-swap', done, { once: true });
+    });
+  </script>
 </Layout>

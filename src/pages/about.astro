@@ -1,16 +1,70 @@
 ---
-import Heading from '../components/about/Heading.astro';
-import Mission from '../components/about/Mission.astro';
-import Team from '../components/about/Team.astro';
-import Values from '../components/about/Values.astro';
 import Layout from '../layouts/Layout.astro';
+import { photos, ucSrcset, ucUrl } from '../lib/img';
 ---
 
 <Layout
   description="Find more our history, values, mission and more. We are a group of people who share the same values."
   title="About · Voski"
 >
-  <Heading />
-  <Mission />
-  <!-- <Values /> -->
+  <section class="on-navy bg-navy text-white">
+    <div class="wrap grid items-end gap-12 pt-16 lg:grid-cols-12 lg:gap-10 lg:pt-24">
+      <div class="pb-4 lg:col-span-7 lg:pb-24">
+        <h1 class="text-4xl text-white">About</h1>
+        <p class="mt-8 max-w-prose text-lg text-white/80">
+          A comprehensive strings school run by Alvart Apoyan, a professional musician of 20+ years
+          and a teacher with 15+ years of experience - Voski Music Studio is a place where music
+          brings everyone together. We offer individually tailored lessons by professionals with
+          experience, group classes for all ages to encourage community learning, and events for
+          everyone - musician or appreciating human, to come and enjoy.
+        </p>
+      </div>
+      <img
+        src={ucUrl(photos.alvartPortrait, 683)}
+        srcset={ucSrcset(photos.alvartPortrait, [420, 560, 683])}
+        sizes="(min-width: 64rem) 34vw, 90vw"
+        alt="Alvart Apoyan, the founder of Voski Music Studio, playing the violin"
+        width="683"
+        height="1024"
+        fetchpriority="high"
+        class="arch mx-auto aspect-[683/1024] w-[min(100%,24rem)] object-cover object-top lg:col-span-5 lg:mr-0"
+      />
+    </div>
+  </section>
+
+  <section class="py-20 lg:py-28">
+    <div class="wrap grid gap-12 lg:grid-cols-12 lg:gap-10">
+      <div class="prose-copy max-w-prose text-lg lg:col-span-8 lg:col-start-3">
+        <p>
+          Alvart Apoyan’s fascination with the violin became apparent at a very young age,
+          captivated by performances of violinists on television. Prompted by this early interest,
+          her parents bought a small violin and signed her up for lessons, leading to her
+          participation in local concerts as soon as she could play her first piece.
+        </p>
+        <p>
+          She started refining her skills under Robin Wilson at the Australian Institute of Music,
+          venturing into musicianship and ensemble classes for the first time. By age 10, she was
+          undergoing intensive lessons with Perry Tonoyan and secured a place at the Sydney
+          Conservatorium of Music High School in 2004, graduating in 2008 under the guidance of
+          virtuoso Wanda Wilkomirska and discovering a new interest in the viola. This led to her
+          playing both instruments in multiple Sydney orchestras and teaching both violin and viola.
+          In 2011, she had the opportunity to pursue advanced viola studies at the Yerevan Komitas
+          State Conservatory in Armenia under the guidance of Prof. Albert Brutyan, and had the
+          pleasure of engaging and learning with diverse and incredibly talented musicians.
+        </p>
+        <p>
+          Upon returning to Sydney in 2016, Alvart has been pursuing her passion for teaching both
+          instrumental lesons as well as music theory with a diverse range of over 300 students. Her
+          students have showcased their skills and talents in performances and concerts all over
+          Sydney and participated in state music exams often with Distinction and High Distinction
+          grades.
+        </p>
+        <p>
+          Voski Music Studio stands as a vibrant collective where music serves as a unifying force,
+          drawing people from all walks of life into a shared experience of artistic expression and
+          appreciation.
+        </p>
+      </div>
+    </div>
+  </section>
 </Layout>

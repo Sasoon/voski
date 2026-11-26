@@ -1,8 +1,86 @@
 ---
-import FaqComponent from '../components/faq/Faq.astro';
+import FaqList from '../components/FaqList.astro';
+import PageHeader from '../components/PageHeader.astro';
+import {
+  ensemble,
+  groupIntroClass,
+  instrumental,
+  musicianship,
+  openMasterclass,
+  pianoAccompaniment,
+} from '../data/faq';
 import Layout from '../layouts/Layout.astro';
+
+// Section ids match the program slugs, so /faq#musicianship links straight to a section.
+const sections = [
+  { id: 'private-tuition', title: 'Instrument Tuition', questions: instrumental },
+  { id: 'musicianship', title: 'Musicianship and Theory', questions: musicianship },
+  { id: 'ensembles', title: 'Ensembles and Orchestra', questions: ensemble },
+  { id: 'group-introductory-class', title: 'Group Introductory Class', questions: groupIntroClass },
+  { id: 'piano-accompaniment', title: 'Piano Accompaniment', questions: pianoAccompaniment },
+  { id: 'open-masterclass', title: 'Open Masterclass', questions: openMasterclass },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: sections.flatMap((section) =>
+    section.questions.map((q) => ({
+      '@type': 'Question',
+      name: q.title,
+      acceptedAnswer: { '@type': 'Answer', text: q.answer },
+    }))
+  ),
+};
 ---
 
 <Layout description="FAQs for services" title="FAQ | Voski">
-  <FaqComponent />
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <PageHeader title="Frequently Asked Questions" />
+
+  <section class="py-16 lg:py-24">
+    <div class="wrap grid gap-12 lg:grid-cols-12 lg:gap-10">
+      <nav aria-label="FAQ topics" class="lg:col-span-3">
+        <ul
+          class="flex flex-wrap gap-2 font-sans text-sm lg:sticky lg:top-28 lg:flex-col lg:gap-0 lg:border-l lg:border-line"
+        >
+          {
+            sections.map((section) => (
+              <li>
+                <a
+                  href={`#${section.id}`}
+                  class="inline-flex min-h-11 items-center rounded-sm border border-line bg-white px-4 text-ink transition-colors duration-200 hover:border-navy hover:text-navy lg:-ml-px lg:rounded-none lg:border-0 lg:border-l-2 lg:border-transparent lg:bg-transparent lg:hover:border-gold"
+                >
+                  {section.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="space-y-16 lg:col-span-8 lg:col-start-5">
+        {
+          sections.map((section) => (
+            <section id={section.id} aria-labelledby={`${section.id}-title`}>
+              <h2 id={`${section.id}-title`} class="mb-6 text-xl text-navy">
+                {section.title}
+              </h2>
+              <FaqList questions={section.questions} />
+            </section>
+          ))
+        }
+
+        <p class="max-w-prose text-muted">
+          Questions about invoices, fees, lesson specifics, cancellations, tardiness, purchasing
+          instruments and music, concert information, or any other inquiries will be addressed in
+          your initial lesson. Prior to enrollment, you will receive an email with a copy of the
+          terms and conditions for you to review and retain for future use. If you have further
+          questions, please don't hesitate to <a href="/contact" class="text-link"
+            >contact us here</a
+          >.
+        </p>
+      </div>
+    </div>
+  </section>
 </Layout>

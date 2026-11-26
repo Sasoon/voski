@@ -1,96 +1,51 @@
-# Stone: Astro Theme
+# Voski Music Studio
 
-Stone is a free and open-source Astro theme specially designed for Business, Marketing, SaaS and Startup websites.
+Website for [Voski Music Studio](https://voskimusicstudio.com.au), a strings school in Lindfield and Chatswood.
 
-## Key Features:
+## Stack
 
-- **Built with Tailwind CSS & Alpine.js**
-- **5+ Pages**
-- **15+ Sections**
-- Clean & Modern Design
-- Fully Responsive
-- Dark & Light Mode
-- Fast & Performant
-- Super Lightweight
-- View Transitions (experimental)
-- **Prettier** Code Formatter
-- **Google Fonts**
-- **Remix Icons**
-- Free Updates
+- [Astro 7](https://astro.build): static pages, client-side routing (`<ClientRouter />`) and hover prefetch, so navigation feels like a single-page app.
+- [Tailwind CSS 4](https://tailwindcss.com): design tokens live in `src/styles/global.css` (`@theme`). There is no `tailwind.config` file.
+- Astro Fonts API: Jost and Newsreader are self-hosted with size-matched fallbacks. See `fonts` in `astro.config.mjs`.
+- Images are served from Uploadcare. `src/lib/img.ts` builds resized and cropped URLs and `srcset` strings.
+- Netlify hosts the site and handles the `contact` and `book-a-musician` forms. Forms submit in the background (`src/scripts/netlify-forms.ts`) and fall back to `/thanks` without JavaScript.
+- Brevo handles the newsletter. The events page embeds EventsCalendar.co.
 
-## Getting Started
+## Requirements
 
-### Requirements
+Node 24 (see `.nvmrc`). Astro 7 needs Node 22.23.4 or later.
 
-- Basic knowledge of Astro, HTML and CSS.
-- Text editor (We recommend Visual Studio Code)
-- Node.js 18 or higher.
-
-### Install dependencies
-
-Navigate to your project folder and install its dependencies:
-
-```
+```sh
+nvm use
 npm install
 ```
 
-### Start
+## Commands
 
-Once the installation is done, you can now run your app:
+| Command           | What it does                                  |
+| ----------------- | --------------------------------------------- |
+| `npm run dev`     | Start the dev server at http://localhost:4321 |
+| `npm run check`   | Type-check all `.astro` and `.ts` files       |
+| `npm run build`   | Type-check, then build the site to `dist/`    |
+| `npm run preview` | Serve the built site locally                  |
+| `npm run format`  | Format the code with Prettier                 |
 
-```
-npm run dev
-```
+Astro 7 runs `astro dev` in the background. Use `npx astro dev stop` to stop it.
 
-This runs the app in development mode. Open http://localhost:3000 to view it in the browser.
+## Where to edit content
 
-### Build
+| Content                                | File                                   |
+| -------------------------------------- | -------------------------------------- |
+| Phone, email, locations, social links  | `src/data/site.ts`                     |
+| Navigation                             | `src/data/site.ts`                     |
+| Programs (the `/service/<slug>` pages) | `src/data/programs.ts`                 |
+| FAQs                                   | `src/data/faq.ts`                      |
+| Testimonials                           | `src/data/testimonials.ts`             |
+| Announcement bar above the header      | `src/components/AnnouncementBar.astro` |
 
-```
-npm run build
-```
+Do not change program slugs or form field names. Search engines index the program URLs, and Netlify stores form submissions by field name.
 
-This builds the app for production to the `./dist/` folder.
+## Notes
 
-## Project Structure
-
-Inside the project, you'll see the following folders and files:
-
-```
-/
-├── public/
-├── src/
-│   ├── components/
-│   ├── layouts/
-│   └── pages/
-├── .prettierrc
-├── astro.config.mjs
-├── package-lock.json
-├── package.json
-├── README.md
-├── tailwind.config.cjs
-└── tsconfig.json
-```
-
-- `public/*` - Any static assets (images, fonts, icons, ...)
-- `src/*` - Project source code (components, pages, ...)
-- `src/components/*` - Reusable Astro components used to build pages.
-- `src/layouts/*` - Astro components that define the UI structure shared by one or more pages..
-- `src/pages/*` - Astro components used to create new pages on your site. Each page is exposed as a route based on its file name.
-- `.prettierrc` - Prettier configuration file.
-- `astro.config.mjs` - Astro configuration file.
-- `package.json` - File used by JavaScript package managers to manage your dependencies. It also defines the scripts that are commonly used to run Astro.
-- `tailwind.config.cjs` - Tailwind configuration file. The theme section is where you define your color palette and fonts.
-- `tsconfig.json` - TypeScript configuration file.
-
-## Deployment
-
-Ready to build and deploy your site? Follow the [official documentation](https://docs.astro.build/en/guides/deploy/).
-
-## Support
-
-If you have any questions or suggestions do not hesitate to contact me.
-
-## License
-
-This project is licensed under the terms of the MIT license.
+- `prettier-plugin-astro` is pinned to 0.14.1. Version 1.x adds spaces before punctuation after links ("tuition ,").
+- `compressHTML` is set to `true`. Astro 7's default (`'jsx'`) removes the space between text and a link on the next line.

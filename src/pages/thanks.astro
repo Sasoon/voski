@@ -1,0 +1,24 @@
+---
+import { site } from '../data/site';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Message sent"
+  description="Thank you for contacting Voski Music Studio."
+  index={false}
+>
+  <section class="py-24 lg:py-36">
+    <div class="wrap">
+      <h1 class="max-w-3xl text-4xl text-navy">Thank you. Your message is sent.</h1>
+      <p class="mt-8 max-w-prose text-lg text-muted">
+        We will reply by email or phone soon. If your enquiry is urgent, call us on
+        <a href={site.phoneHref} class="text-link">{site.phone}</a>.
+      </p>
+      <div class="mt-10 flex flex-col gap-3 font-sans sm:flex-row">
+        <a href="/" class="btn btn-navy">Back to the home page</a>
+        <a href="/events" class="btn btn-outline">See upcoming events</a>
+      </div>
+    </div>
+  </section>
+</Layout>

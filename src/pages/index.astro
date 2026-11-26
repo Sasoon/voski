@@ -1,16 +1,163 @@
 ---
-import Cta from '../components/home/Cta.astro';
-import Hero from '../components/home/Hero.astro';
-import Testimonials from '../components/home/Testimonials.astro';
+import Cta from '../components/Cta.astro';
+import ProgramList from '../components/ProgramList.astro';
+import Testimonials from '../components/Testimonials.astro';
 import Layout from '../layouts/Layout.astro';
+import { photos, ucSrcset, ucUrl } from '../lib/img';
 ---
 
 <Layout
   description="Voski Music Studio is a music school based in Lindfield and Chatswood. We offer private string lessons for all ages and levels."
   title="Voski Music Studio"
 >
-  <Hero />
+  <!-- Hero -->
+  <section class="on-navy relative overflow-hidden bg-navy text-white">
+    <div class="wrap grid items-end gap-12 pt-14 sm:pt-20 lg:grid-cols-12 lg:gap-8 lg:pt-24">
+      <div class="pb-6 lg:col-span-7 lg:pb-28">
+        <h1 class="text-4xl text-white">Voski Music Studio</h1>
+        <p class="mt-8 max-w-[36rem] text-lg text-white/80">
+          Welcome to Voski - a lively venue home to music events, tailored instrumental lessons for
+          all ages, string orchestra rehearsals, live concerts and more. Our <a
+            href="/education"
+            class="text-link">programs</a
+          > offer a carefully planned, well-rounded musical education, where your musical aspirations
+          can truly flourish.
+        </p>
+        <div class="mt-10">
+          <a href="/education" class="btn btn-gold">Get started</a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <img
+          src={ucUrl(photos.alvartPortrait, 683)}
+          srcset={ucSrcset(photos.alvartPortrait, [420, 560, 683])}
+          sizes="(min-width: 64rem) 34vw, (min-width: 40rem) 60vw, 90vw"
+          alt="Alvart Apoyan, the founder of Voski Music Studio, playing the violin"
+          width="683"
+          height="1024"
+          fetchpriority="high"
+          class="arch mx-auto aspect-[683/1024] w-[min(100%,26rem)] object-cover object-top lg:mr-0"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Education -->
+  <section class="py-20 lg:py-28" aria-labelledby="education-title">
+    <div class="wrap grid gap-12 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-4">
+        <h2 id="education-title" class="text-2xl text-navy">
+          <a href="/education" class="transition-colors duration-200 hover:text-navy-soft"
+            >Education</a
+          >
+        </h2>
+        <p class="mt-5 max-w-sm text-muted">
+          We offer a variety of education programs including instrumental lessons, music theory and
+          musicianship, ensembles, introductory classes and more.
+        </p>
+      </div>
+      <div class="lg:col-span-8">
+        <ProgramList />
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="bg-white py-20 lg:py-28" aria-labelledby="about-title">
+    <div class="wrap grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="overflow-hidden rounded-sm lg:col-span-5">
+        <img
+          src={ucUrl(photos.alvartPerforming, 800, { height: 1000 })}
+          srcset={ucSrcset(photos.alvartPerforming, [480, 800, 1100], 4 / 5)}
+          sizes="(min-width: 64rem) 40vw, 100vw"
+          alt="Alvart Apoyan playing the violin"
+          width="800"
+          height="1000"
+          loading="lazy"
+          decoding="async"
+          class="aspect-[4/5] w-full object-cover"
+        />
+      </div>
+      <div class="lg:col-span-6 lg:col-start-7">
+        <h2 id="about-title" class="text-2xl text-navy">About</h2>
+        <p class="mt-8 max-w-prose text-lg text-muted">
+          A comprehensive strings school run by Alvart Apoyan, a professional musician of 20+ years
+          and a teacher with 15+ years of experience - Voski Music Studio is a place where music
+          brings everyone together. We offer individually tailored lessons by professionals with
+          experience, group classes for all ages to encourage community learning, and events for
+          everyone - musician or appreciating human, to come and enjoy.
+        </p>
+        <a href="/about" class="btn btn-outline mt-8">Read about us</a>
+      </div>
+    </div>
+  </section>
+
   <Testimonials />
-  <!-- <Values /> -->
-  <Cta />
+
+  <!-- Events and bookings -->
+  <section class="border-t border-line py-20 lg:py-28">
+    <div class="wrap grid gap-14 lg:grid-cols-2 lg:gap-16">
+      <article class="group relative">
+        <div class="overflow-hidden rounded-sm">
+          <img
+            src={ucUrl(photos.violinDetail, 900, { height: 600 })}
+            srcset={ucSrcset(photos.violinDetail, [600, 900, 1200], 3 / 2)}
+            sizes="(min-width: 64rem) 45vw, 100vw"
+            alt="Close-up of a violin"
+            width="900"
+            height="600"
+            loading="lazy"
+            decoding="async"
+            class="aspect-[3/2] w-full object-cover transition-transform duration-700 ease-(--ease-out-soft) group-hover:scale-[1.03]"
+          />
+        </div>
+        <h2 class="mt-8 text-2xl text-navy">
+          <a
+            href="/events"
+            class="transition-colors duration-200 group-hover:text-navy-soft after:absolute after:inset-0"
+            >Events</a
+          >
+        </h2>
+        <p class="mt-4 max-w-prose text-lg text-muted">
+          Experience live music - there's always something happening at Voski.
+        </p>
+      </article>
+
+      <article class="group relative">
+        <div class="overflow-hidden rounded-sm">
+          <img
+            src={ucUrl(photos.performance, 900, { height: 600 })}
+            srcset={ucSrcset(photos.performance, [600, 900, 1200], 3 / 2)}
+            sizes="(min-width: 64rem) 45vw, 100vw"
+            alt="Musician performing at concert"
+            width="900"
+            height="600"
+            loading="lazy"
+            decoding="async"
+            class="aspect-[3/2] w-full object-cover transition-transform duration-700 ease-(--ease-out-soft) group-hover:scale-[1.03]"
+          />
+        </div>
+        <h2 class="mt-8 text-2xl text-navy">
+          <a
+            href="/book-a-musician"
+            class="transition-colors duration-200 group-hover:text-navy-soft after:absolute after:inset-0"
+            >Book a musician</a
+          >
+        </h2>
+        <p class="mt-4 max-w-prose text-lg text-muted">
+          Looking to add a touch of live music to your upcoming event? Our talented musicians are
+          ready to make your occasion unforgettable. Whether it's a wedding, corporate event, or
+          private gathering, we've got you covered.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <Cta
+    title="We'd love to hear from you"
+    text="For event bookings, lesson inquiries or any other questions, please don't hesitate to get in touch."
+    href="/contact"
+    label="Contact us"
+  />
 </Layout>

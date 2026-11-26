@@ -1,16 +1,12 @@
 import type { APIRoute } from 'astro';
 
-const robotsTxt = `
-User-agent: *
-Allow: /
+export const GET: APIRoute = ({ site }) => {
+  const sitemap = new URL('sitemap-index.xml', site).href;
+  const body = ['User-agent: *', 'Allow: /', 'Disallow: /thanks', '', `Sitemap: ${sitemap}`].join(
+    '\n'
+  );
 
-Sitemap: ${new URL('sitemap-index.xml', (import.meta as any).env.SITE).href}
-`.trim();
-
-export const GET: APIRoute = () => {
-  return new Response(robotsTxt, {
-    headers: {
-      'Content-Type': 'text/plain; charset=utf-8',
-    },
+  return new Response(body, {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
 };

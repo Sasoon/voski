@@ -1,0 +1,389 @@
+@import 'tailwindcss';
+
+/*
+ * Voski design tokens.
+ * Brand: navy #0A2C55 and gold #F8CB53. Gold is only used on navy, because it fails
+ * contrast on light backgrounds. On light backgrounds, use gold-deep for small accents.
+ */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-navy: #0a2c55;
+  --color-navy-deep: #061c38;
+  --color-navy-soft: #1a4478;
+  --color-gold: #f8cb53;
+  --color-gold-soft: #fbe3a2;
+  --color-gold-deep: #8a6609;
+  --color-paper: #f3f5f8;
+  --color-ink: #0e1b2c;
+  --color-muted: #4a5a70;
+  --color-line: #d3dae4;
+  --color-mist: #a9b8cc;
+  --color-error: #a3261b;
+
+  /* --font-jost and --font-newsreader come from Astro's Fonts API (astro.config.mjs). */
+  --font-sans: var(--font-jost);
+  --font-serif: var(--font-newsreader);
+
+  /* Type scale: a 1.25 ratio for text, with fluid display sizes. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.1875rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.375rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: clamp(2rem, 1.4rem + 2.2vw, 3rem);
+  --text-2xl--line-height: 1.08;
+  --text-3xl: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  --text-3xl--line-height: 1;
+  --text-4xl: clamp(2.875rem, 1.5rem + 5.4vw, 6rem);
+  --text-4xl--line-height: 0.96;
+
+  --radius-sm: 3px;
+  --container-prose: 38rem;
+  --container-page: 76rem;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out-soft: cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html {
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    @apply bg-paper font-serif text-base text-ink antialiased;
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-sans font-medium text-balance;
+    letter-spacing: -0.015em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 3px;
+  }
+
+  .on-navy :focus-visible {
+    outline-color: var(--color-gold);
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-navy-deep);
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-(--container-page) px-5 sm:px-8 lg:px-10;
+  }
+
+  /* Links inside running text: navy with a gold underline, as on the old site. */
+  .text-link {
+    @apply text-navy underline decoration-gold decoration-2 underline-offset-4 hover:decoration-navy hover:underline-offset-[6px];
+    transition:
+      color 200ms ease,
+      text-decoration-color 200ms ease,
+      text-underline-offset 200ms var(--ease-out-soft);
+  }
+
+  .on-navy .text-link {
+    @apply text-white decoration-gold hover:text-gold;
+  }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-sm px-6 font-sans text-sm font-medium tracking-wide select-none;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 250ms ease,
+      scale 150ms var(--ease-out-soft);
+  }
+
+  .btn:hover {
+    box-shadow: 0 6px 18px -10px rgb(6 28 56 / 0.45);
+  }
+
+  .btn:active {
+    scale: 0.97;
+  }
+
+  .btn-navy {
+    @apply bg-navy text-white hover:bg-navy-soft;
+  }
+
+  .btn-gold {
+    @apply bg-gold text-navy-deep hover:bg-gold-soft;
+  }
+
+  .btn-outline {
+    @apply border border-current text-navy hover:bg-navy hover:text-white;
+  }
+
+  .on-navy .btn-outline {
+    @apply text-white hover:bg-white hover:text-navy;
+  }
+
+  .prose-copy > * + * {
+    margin-top: 1.1em;
+  }
+
+  /* Form fields */
+  .field-label {
+    @apply mb-2 block font-sans text-sm font-medium text-ink;
+  }
+
+  .field-hint {
+    @apply font-normal text-muted;
+  }
+
+  .field {
+    @apply block w-full rounded-sm border border-line bg-white px-4 py-3 font-sans text-base text-ink placeholder:text-muted/70 hover:border-mist focus:border-navy focus:outline-none;
+    transition:
+      border-color 200ms ease,
+      box-shadow 250ms ease;
+  }
+
+  .field:focus {
+    box-shadow: 0 0 0 4px rgb(10 44 85 / 0.12);
+  }
+
+  select.field {
+    @apply appearance-none bg-no-repeat pr-12;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230a2c55'%3E%3Cpath d='M12 13.17l4.95-4.95 1.41 1.41L12 16 5.64 9.64l1.41-1.41z'/%3E%3C/svg%3E");
+    background-position: right 0.875rem center;
+    background-size: 1.25rem;
+  }
+
+  /* Arch frame: the studio's shape for portraits. */
+  .arch {
+    border-radius: 999px 999px var(--radius-sm) var(--radius-sm);
+    overflow: hidden;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Micro transitions
+ * Small, quick motion that answers an action: open, hover, press, focus.
+ * Browsers without support for a feature get the end state at once.
+ * ------------------------------------------------------------------ */
+
+:root {
+  /* Lets height animate to and from `auto` (accordions, testimonials). */
+  interpolate-size: allow-keywords;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Accordions: height and fade. Uses the native <details> element. */
+details::details-content {
+  block-size: 0;
+  opacity: 0;
+  overflow: clip;
+  transition:
+    block-size 320ms var(--ease-in-out-soft),
+    opacity 240ms ease,
+    content-visibility 320ms allow-discrete;
+}
+
+details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
+/* Header: a soft shadow appears as the page scrolls. No JavaScript. */
+@keyframes header-lift {
+  to {
+    box-shadow: 0 10px 30px -22px rgb(6 28 56 / 0.5);
+    border-bottom-color: transparent;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  [data-header] {
+    animation: header-lift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 96px;
+  }
+}
+
+/* Main navigation: an underline grows from the centre on hover. */
+.nav-link::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: -2px;
+  height: 2px;
+  background: var(--color-gold);
+  scale: 0 1;
+  transition: scale 280ms var(--ease-out-soft);
+}
+
+.nav-link:hover::after,
+.nav-link[aria-current='page']::after {
+  scale: 1 1;
+}
+
+/* Mobile menu: slides down and fades. */
+.menu-panel {
+  transition:
+    opacity 220ms ease,
+    translate 260ms var(--ease-out-soft),
+    display 260ms allow-discrete;
+}
+
+.menu-panel.hidden {
+  opacity: 0;
+  translate: 0 -8px;
+}
+
+@starting-style {
+  .menu-panel {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+/* Menu button: the two lines turn into a cross. */
+.menu-icon line {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 260ms var(--ease-out-soft);
+}
+
+[aria-expanded='true'] > .menu-icon line:first-child {
+  transform: translateY(4px) rotate(45deg);
+}
+
+[aria-expanded='true'] > .menu-icon line:last-child {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+/* Dialogs: fade and rise, with a fading backdrop. */
+dialog {
+  opacity: 0;
+  translate: 0 12px;
+  scale: 0.98;
+  transition:
+    opacity 240ms ease,
+    translate 300ms var(--ease-out-soft),
+    scale 300ms var(--ease-out-soft),
+    overlay 300ms allow-discrete,
+    display 300ms allow-discrete;
+}
+
+dialog[open] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    translate: 0 12px;
+    scale: 0.98;
+  }
+}
+
+dialog::backdrop {
+  background-color: rgb(6 28 56 / 0);
+  backdrop-filter: blur(0);
+  transition:
+    background-color 300ms ease,
+    backdrop-filter 300ms ease,
+    overlay 300ms allow-discrete,
+    display 300ms allow-discrete;
+}
+
+dialog[open]::backdrop {
+  background-color: rgb(6 28 56 / 0.6);
+  backdrop-filter: blur(4px);
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    background-color: rgb(6 28 56 / 0);
+    backdrop-filter: blur(0);
+  }
+}
+
+/* Content that appears after an action (form result, loaded video). */
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+.appear {
+  animation: appear 360ms var(--ease-out-soft) both;
+}
+
+/* Page changes (client-side navigation): the content fades and settles. */
+@keyframes page-out {
+  to {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Separate rule: an unsupported pseudo-element would void the whole list above. */
+  details::details-content {
+    transition-duration: 0.01ms !important;
+  }
+}

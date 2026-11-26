@@ -1,0 +1,22 @@
+---
+interface Props {
+  title: string;
+  text: string;
+  href: string;
+  label: string;
+}
+
+const { title, text, href, label } = Astro.props;
+---
+
+<section class="border-t border-line bg-white py-20 lg:py-24">
+  <div class="wrap grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
+    <div class="lg:col-span-8">
+      <h2 class="text-3xl text-navy">{title}</h2>
+      <p class="mt-6 max-w-prose text-lg text-muted">{text}</p>
+    </div>
+    <div class="lg:col-span-4 lg:text-right">
+      <a href={href} class="btn btn-navy">{label}</a>
+    </div>
+  </div>
+</section>

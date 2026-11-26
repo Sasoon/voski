@@ -1,0 +1,55 @@
+---
+import { site } from '../data/site';
+
+interface Props {
+  /** Makes the field id unique when the form appears twice on a page. */
+  id: string;
+  label: string;
+  placeholder: string;
+  hideLabel?: boolean;
+  tone?: 'dark' | 'light';
+}
+
+const { id, label, placeholder, hideLabel = false, tone = 'dark' } = Astro.props;
+const fieldId = `${id}-email`;
+---
+
+<form
+  method="POST"
+  action={site.brevoFormAction}
+  data-type="subscription"
+  data-astro-reload
+  class="flex flex-col gap-3"
+>
+  <label
+    for={fieldId}
+    class:list={['field-label', tone === 'light' && 'text-white', hideLabel && 'sr-only']}
+  >
+    {label}
+  </label>
+  <div class="flex flex-col gap-3 sm:flex-row">
+    <input
+      type="email"
+      id={fieldId}
+      name="EMAIL"
+      required
+      autocomplete="email"
+      placeholder={placeholder}
+      class="field min-w-0 flex-1"
+    />
+    <button type="submit" class:list={['btn shrink-0', tone === 'light' ? 'btn-gold' : 'btn-navy']}>
+      Subscribe
+    </button>
+  </div>
+  <!-- Brevo spam trap and form locale. Do not remove. -->
+  <input
+    type="text"
+    name="email_address_check"
+    value=""
+    class="hidden"
+    tabindex="-1"
+    autocomplete="off"
+    aria-hidden="true"
+  />
+  <input type="hidden" name="locale" value="en" />
+</form>

@@ -1,170 +1,174 @@
 ---
-import { ViewTransitions } from 'astro:transitions';
-import Footer from '../components/layout/Footer.astro';
-import Header from '../components/layout/Header.astro';
-import Banner from '../components/Banner.astro';
+import { Font } from 'astro:assets';
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+
+import AnnouncementBar from '../components/AnnouncementBar.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import NewsletterDialog from '../components/NewsletterDialog.astro';
+import { site } from '../data/site';
+import { photos, ucUrl } from '../lib/img';
 
 interface Props {
-  description: string;
   title: string;
+  description: string;
+  /** Social share image. Defaults to the portrait of Alvart. */
+  image?: string;
+  /** Set to false to keep a page out of search results. */
+  index?: boolean;
 }
 
-const { description, title } = Astro.props;
+const {
+  title,
+  description,
+  image = ucUrl(photos.alvartPortrait, 1200, { height: 630 }),
+  index = true,
+} = Astro.props;
+
+// Page changes: the old content fades out quickly, the new content fades in and settles.
+const pageOut = { name: 'page-out', duration: '160ms', easing: 'ease-in', fillMode: 'both' };
+const pageIn = {
+  name: 'page-in',
+  duration: '320ms',
+  easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
+  delay: '60ms',
+  fillMode: 'both',
+};
+const pageTransition = {
+  forwards: { old: pageOut, new: pageIn },
+  backwards: { old: pageOut, new: pageIn },
+};
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const organisation = {
+  '@context': 'https://schema.org',
+  '@type': 'MusicSchool',
+  name: site.name,
+  url: site.url,
+  logo: ucUrl(photos.logo, 512),
+  image,
+  description: site.description,
+  telephone: '+61 419 338 983',
+  email: site.email,
+  founder: { '@type': 'Person', name: site.founder },
+  areaServed: site.locations.map((name) => ({ '@type': 'Place', name: `${name}, NSW` })),
+  sameAs: Object.values(site.social),
+};
 ---
 
 <!doctype html>
-<html lang="en" x-cloak x-data :class="{ 'dark': $store.theme.isDark }">
+<html lang="en-AU">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <!-- Preload fonts -->
-    <link
-      rel="preload"
-      href="/fonts/inter-latin-400-normal.woff"
-      as="font"
-      type="font/woff"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/inter-latin-500-normal.woff"
-      as="font"
-      type="font/woff"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/montserrat-latin-500-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {!index && <meta name="robots" content="noindex" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:locale" content="en_AU" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="theme-color" content="#0a2c55" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="https://ucarecdn.com" />
+    <meta name="generator" content={Astro.generator} />
+    <Font cssVariable="--font-jost" preload={[{ subset: 'latin' }]} />
+    <Font cssVariable="--font-newsreader" preload={[{ subset: 'latin', style: 'normal' }]} />
+
+    <!-- Client-side navigation: pages swap in place, like a single-page app. -->
+    <ClientRouter fallback="swap" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(organisation)} />
+    <!-- Umami analytics -->
     <script
+      is:inline
       defer
       src="https://analytics.us.umami.is/script.js"
       data-website-id="30e5f980-5f09-4723-8777-ac167a8003c0"></script>
-    <meta name="generator" content={Astro.generator} />
-    <meta name="description" content={description} />
-    <title>{title}</title>
-    <ViewTransitions />
-    <style is:inline>
-      /* Inline critical CSS for fonts */
-      @font-face {
-        font-family: 'Inter';
-        font-style: normal;
-        font-weight: 400;
-        font-display: swap;
-        src: url('/fonts/inter-latin-400-normal.woff') format('woff');
-      }
-      @font-face {
-        font-family: 'Inter';
-        font-style: normal;
-        font-weight: 500;
-        font-display: swap;
-        src: url('/fonts/inter-latin-500-normal.woff') format('woff');
-      }
-      @font-face {
-        font-family: 'Montserrat';
-        font-style: normal;
-        font-weight: 500;
-        font-display: swap;
-        src: url('/fonts/montserrat-latin-500-normal.woff2') format('woff2');
-      }
-    </style>
-    <script type="text/javascript" is:inline>
+
+    <!-- Brevo (Sendinblue) tracker -->
+    <script is:inline>
       (function () {
-        window.sib = {
-          equeue: [],
-          client_key: 'oaz6jeiu02slyx548qow6mhp',
-        };
-        /* OPTIONAL: email for identify request*/
-        // window.sib.email_id = 'example@domain.com';
+        window.sib = { equeue: [], client_key: 'oaz6jeiu02slyx548qow6mhp' };
         window.sendinblue = {};
-        for (var j = ['track', 'identify', 'trackLink', 'page'], i = 0; i < j.length; i++) {
-          (function (k) {
-            window.sendinblue[k] = function () {
-              var arg = Array.prototype.slice.call(arguments);
-              (
-                window.sib[k] ||
-                function () {
-                  var t = {};
-                  t[k] = arg;
-                  window.sib.equeue.push(t);
-                }
-              )(arg[0], arg[1], arg[2], arg[3]);
-            };
-          })(j[i]);
-        }
-        var n = document.createElement('script'),
-          i = document.getElementsByTagName('script')[0];
-        (n.type = 'text/javascript'),
-          (n.id = 'sendinblue-js'),
-          (n.async = !0),
-          (n.src = 'https://sibautomation.com/sa.js?key=' + window.sib.client_key),
-          i.parentNode.insertBefore(n, i),
-          window.sendinblue.page();
+        ['track', 'identify', 'trackLink', 'page'].forEach(function (k) {
+          window.sendinblue[k] = function () {
+            var arg = Array.prototype.slice.call(arguments);
+            (
+              window.sib[k] ||
+              function () {
+                var t = {};
+                t[k] = arg;
+                window.sib.equeue.push(t);
+              }
+            )(arg[0], arg[1], arg[2], arg[3]);
+          };
+        });
+        var n = document.createElement('script');
+        n.id = 'sendinblue-js';
+        n.async = true;
+        n.src = 'https://sibautomation.com/sa.js?key=' + window.sib.client_key;
+        document.head.appendChild(n);
+        window.sendinblue.page();
       })();
     </script>
+
     <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-16612575671"></script>
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=AW-16612575671"
+    ></script>
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
       function gtag() {
         dataLayer.push(arguments);
       }
       gtag('js', new Date());
-
       gtag('config', 'AW-16612575671');
     </script>
   </head>
-  <body
-    class="bg-primary-50 text-primary-950 antialiased transition dark:bg-primary-950 dark:text-primary-200"
-  >
-    <Banner />
+  <body>
+    <a
+      href="#main"
+      class="sr-only z-50 bg-gold px-4 py-3 font-sans text-sm font-medium text-navy-deep focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >Skip to content</a
+    >
+    <AnnouncementBar />
     <Header />
-    <main>
+    <main id="main" transition:name="page" transition:animate={pageTransition}>
       <slot />
     </main>
     <Footer />
-    <style is:global>
-      [x-cloak] {
-        display: none !important;
-      }
-    </style>
+    <NewsletterDialog />
+
     <script>
-      import Alpine from 'alpinejs';
-      import collapse from '@alpinejs/collapse';
-
-      Alpine.plugin(collapse);
-
-      Alpine.store('theme', {
-        init() {
-          this.isDark = (() => {
-            if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
-              return localStorage.getItem('theme') === 'dark';
-            }
-            if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-              return true;
-            }
-            return false;
-          })();
-        },
-
-        isDark: false,
-
-        toggle() {
-          this.isDark = !this.isDark;
-          localStorage.setItem('theme', this.isDark ? 'dark' : 'light');
-        },
+      // Report soft navigations to the analytics tools. Umami tracks history changes itself.
+      let firstLoad = true;
+      document.addEventListener('astro:page-load', () => {
+        if (firstLoad) {
+          firstLoad = false;
+          return;
+        }
+        const w = window as typeof window & {
+          gtag?: (...args: unknown[]) => void;
+          sendinblue?: { page?: () => void };
+        };
+        w.gtag?.('event', 'page_view', {
+          page_location: location.href,
+          page_title: document.title,
+        });
+        w.sendinblue?.page?.();
       });
-
-      window.Alpine = Alpine;
-      Alpine.start();
     </script>
   </body>
 </html>

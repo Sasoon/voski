@@ -1,61 +1,93 @@
 ---
-import { services } from '../../components/services/ServicesData.js';
-import FaqCta from '../../components/services/FaqCta.astro';
+import type { GetStaticPaths } from 'astro';
+import Cta from '../../components/Cta.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import FaqList from '../../components/FaqList.astro';
+import { programs, type Program } from '../../data/programs';
 import Layout from '../../layouts/Layout.astro';
-import ServicesForm from '../../components/services/ServicesForm.astro';
+import { ucSrcset, ucUrl } from '../../lib/img';
 
-export async function getStaticPaths() {
-  return services.map((service) => ({
-    params: { service: service.name.toLowerCase().replace(/\s+/g, '-') },
-  }));
+export const getStaticPaths = (() =>
+  programs.map((program) => ({
+    params: { service: program.slug },
+    props: { program },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  program: Program;
 }
 
-const serviceName = Astro.params.service.replace(/-/g, ' ');
-const serviceData = services.find((s) => s.name.toLowerCase() === serviceName.toLowerCase());
-
-if (!serviceData) {
-  return Astro.redirect('/404');
-}
+const { program } = Astro.props;
+const paragraphs = program.content.split('\n');
 ---
 
 <Layout
-  description={`${serviceData.description}`}
-  title={`${serviceData.name} | Services | Voski Music School`}
+  description={program.description}
+  title={`${program.name} | Services | Voski Music School`}
+  image={ucUrl(program.image, 1200, { height: 630 })}
 >
-  <section class="py-12">
-    <div class="mx-auto max-w-2xl px-4 text-center sm:px-6 lg:max-w-7xl lg:px-8">
-      <div class="flex flex-col gap-4 sm:gap-6">
-        <h1 class="text-4xl font-medium tracking-tight sm:text-5xl lg:text-6xl">
-          {serviceData.name}
-        </h1>
+  <section class="border-b border-line">
+    <div class="wrap pt-10 pb-14 lg:pt-14 lg:pb-20">
+      <nav aria-label="Breadcrumb" class="font-sans text-sm text-muted">
+        <a href="/education" class="transition-colors duration-200 hover:text-navy">Education</a>
+        <span aria-hidden="true" class="mx-2">/</span>
+        <span aria-current="page" class="text-ink">{program.name}</span>
+      </nav>
+
+      <div class="mt-10 grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-10">
+        <h1 class="text-4xl text-navy lg:col-span-6">{program.name}</h1>
+        <img
+          src={ucUrl(program.image, 900, { height: 600 })}
+          srcset={ucSrcset(program.image, [600, 900, 1200], 3 / 2)}
+          sizes="(min-width: 64rem) 50vw, 100vw"
+          alt={program.name}
+          width="900"
+          height="600"
+          fetchpriority="high"
+          class="aspect-[3/2] w-full rounded-sm object-cover lg:col-span-6"
+        />
       </div>
     </div>
   </section>
 
-  <section class="relative overflow-hidden px-4 py-20">
-    <img
-      src={serviceData.img}
-      alt={serviceData.name}
-      class="absolute inset-0 z-0 h-full w-full object-cover brightness-50"
-    />
-  </section>
-  <section class="mt-16 flex flex-col gap-8 px-4 sm:px-6 md:flex-row lg:px-8">
-    <div class="flex-1">
-      <div
-        class="mb-16 max-w-3xl flex-col rounded-3xl bg-primary-500/10 px-6 py-8 first-letter:flex dark:bg-primary-400/10"
-      >
-        <div class="flex flex-col gap-4">
-          <p
-            class="max-w-3xl text-lg font-light text-primary-950 dark:text-primary-200/70 sm:text-xl"
-            set:html={serviceData.pricing}
-          />
+  <section class="py-16 lg:py-24">
+    <div class="wrap grid gap-14 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-5">
+        <div class="border-t-2 border-gold pt-6">
+          <p class="font-sans text-xl font-medium text-navy">{program.pricing.title}</p>
+          <p class="mt-2 text-muted italic">{program.pricing.note}</p>
+          {program.pricing.lines.map((line) => <p class="mt-4 font-sans text-ink">{line}</p>)}
+        </div>
+        <div class="prose-copy mt-10 max-w-prose text-lg">
+          {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
         </div>
       </div>
-      <p class="max-w-xl text-lg text-primary-950/70 dark:text-primary-200/70 sm:text-xl">
-        {serviceData.content}
-      </p>
+
+      <div id="enquire" class="lg:col-span-6 lg:col-start-7">
+        <EnquiryForm program={program.name} />
+      </div>
     </div>
-    <ServicesForm service={serviceName} />
   </section>
-  <FaqCta />
+
+  {
+    program.faq && (
+      <section class="bg-white py-16 lg:py-24" aria-labelledby="program-faq">
+        <div class="wrap grid gap-10 lg:grid-cols-12">
+          <h2 id="program-faq" class="text-2xl text-navy lg:col-span-4">
+            {program.faq.title}
+          </h2>
+          <div class="lg:col-span-8">
+            <FaqList questions={program.faq.questions} />
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <Cta
+    title="Still have questions?"
+    text="Please describe your case to receive the most accurate advice."
+    href="/contact"
+    label="Contact us"
+  />
 </Layout>

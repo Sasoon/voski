@@ -1,0 +1,60 @@
+---
+import { testimonials } from '../data/testimonials';
+---
+
+<section class="py-20 lg:py-28" aria-labelledby="testimonials-title">
+  <div class="wrap">
+    <h2 id="testimonials-title" class="max-w-xl text-2xl text-navy">Testimonials from families</h2>
+
+    <div class="mt-14 grid gap-14 lg:grid-cols-3 lg:gap-10">
+      {
+        testimonials.map((item) => (
+          <figure class="flex flex-col border-t-2 border-gold pt-8">
+            <blockquote>
+              <button
+                type="button"
+                class="testimonial group block w-full cursor-pointer text-left"
+                aria-expanded="false"
+                data-testimonial
+              >
+                <span class="testimonial-text block text-lg leading-relaxed text-ink italic transition-colors duration-200 group-hover:text-navy">
+                  {item.message}
+                </span>
+              </button>
+            </blockquote>
+            <figcaption class="mt-auto pt-6 font-sans font-medium text-ink">{item.name}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Collapsed to four lines, with a fade. Opens to full height with a smooth transition. */
+  .testimonial-text {
+    max-block-size: calc(4lh);
+    overflow: clip;
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    transition:
+      max-block-size 420ms var(--ease-in-out-soft),
+      mask-size 420ms ease;
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+  }
+
+  .testimonial[aria-expanded='true'] .testimonial-text {
+    max-block-size: max-content;
+    mask-size: 100% 400%;
+  }
+</style>
+
+<script>
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>(
+      '[data-testimonial]'
+    );
+    if (!button) return;
+    button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
+  });
+</script>

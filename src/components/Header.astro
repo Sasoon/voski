@@ -1,0 +1,135 @@
+---
+import { nav } from '../data/site';
+import Logo from './Logo.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) =>
+  href === '/'
+    ? path === '/'
+    : path === href ||
+      path.startsWith(`${href}/`) ||
+      (href === '/education' && path.startsWith('/service/'));
+
+const desktopLinks = nav.filter((link) => link.href !== '/contact');
+---
+
+<header
+  class="sticky top-0 z-40 border-b border-line/70 bg-paper/92 backdrop-blur-md supports-[backdrop-filter]:bg-paper/80"
+  data-header
+  transition:name="site-header"
+  transition:animate="none"
+>
+  <div class="wrap flex h-20 items-center justify-between gap-6">
+    <Logo />
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-1 font-sans text-sm">
+        {
+          desktopLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                aria-current={isCurrent(link.href) ? 'page' : undefined}
+                class="nav-link relative block px-3 py-2 text-ink/80 transition-colors duration-200 hover:text-navy aria-[current=page]:text-navy"
+              >
+                {link.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href="/contact" class="btn btn-navy hidden sm:inline-flex">Contact</a>
+      <button
+        type="button"
+        class="inline-flex size-12 items-center justify-center rounded-sm text-navy transition-colors duration-200 hover:bg-navy/5 lg:hidden"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+        data-menu-toggle
+      >
+        <span class="sr-only">Toggle menu</span>
+        <svg class="menu-icon size-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <line
+            x1="4"
+            y1="8"
+            x2="20"
+            y2="8"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"></line>
+          <line
+            x1="4"
+            y1="16"
+            x2="20"
+            y2="16"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="menu-panel hidden border-t border-line bg-paper lg:hidden" data-menu>
+    <nav aria-label="Main" class="wrap py-6">
+      <ul class="font-sans">
+        {
+          nav.map((link) => (
+            <li class="border-b border-line">
+              <a
+                href={link.href}
+                aria-current={isCurrent(link.href) ? 'page' : undefined}
+                class="flex items-center justify-between py-4 text-xl text-ink transition-colors duration-200 hover:text-navy aria-[current=page]:text-navy"
+              >
+                {link.name}
+                {isCurrent(link.href) && (
+                  <span class="size-2 rounded-full bg-gold" aria-hidden="true" />
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-8 space-y-4 text-lg text-muted italic">
+        <p>
+          <span class="font-medium not-italic">Voski Music Studio</span> is a comprehensive strings music
+          school run by Alvart Apoyan, a professional violinist and musician of 20+ years.
+        </p>
+        <p>Join us for our events, and experience the beauty of live intimate concerts.</p>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // The header is replaced on every client-side navigation, so look elements up when needed.
+  const getToggle = () => document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+
+  function setOpen(open: boolean) {
+    const toggle = getToggle();
+    const menu = document.querySelector<HTMLElement>('[data-menu]');
+    if (!toggle || !menu) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('hidden', !open);
+  }
+
+  document.addEventListener('click', (event) => {
+    const toggle = (event.target as Element | null)?.closest('[data-menu-toggle]');
+    if (toggle) setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const toggle = getToggle();
+    if (event.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  // Close the menu when the window grows to the desktop layout.
+  window.matchMedia('(min-width: 64rem)').addEventListener('change', (event) => {
+    if (event.matches) setOpen(false);
+  });
+</script>
